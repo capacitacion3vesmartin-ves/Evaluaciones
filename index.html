@@ -426,7 +426,7 @@ body.dg .dz{border-color:var(--c);background:#f0fdf4;color:var(--c)}.mk{position
 .ctb td input.gp:focus{background:#f0fdf4;box-shadow:inset 0 0 0 2px var(--c)}
 .ctb td input.gp.ok{background:#dcfce7!important;box-shadow:inset 0 0 0 2px var(--ok)}
 .ctb td input.gp.bad{background:#ffe4ea!important;box-shadow:inset 0 0 0 2px var(--no)}
-.ctb .qans{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:800;color:#9f1239;background:#fff;border-radius:8px;padding:1px 6px;pointer-events:none}
+.ctb .qans{position:static;display:block;transform:none;text-align:center;font-size:11px;font-weight:800;color:#166534;background:transparent;border-radius:8px;margin:0 4px 4px;padding:1px 6px;pointer-events:none;letter-spacing:0;text-transform:none}.ctb .qans::before{content:"✔ Correcto: "}
 .ctb.qed td.qpn{padding:0}
 .ctb.qed td.qpn input:not([type=file]){display:block;width:100%;height:100%;min-height:43px;margin:0;padding:6px 12px;border:0;border-radius:0;font-size:14px;font-weight:600;text-align:left;letter-spacing:0;text-transform:none;background:#f3f2ee!important}
 .ctb.qed td.qin input.qci{background:#fff!important}
@@ -5095,4 +5095,105 @@ window.tbOpenCfg=function(){
 }
 </style>
 
+
+<style id="v90-css">
+/* ===== v90: examen libre + notas de exámenes libres ===== */
+.ctb td.qin{vertical-align:top}
+.ctb td.qin input.qcq.ok,.ctb td.qin input.qcq.bad{position:relative}
+.nt-tab.lib{border-style:dashed}
+.nt-tb th.nl{max-width:170px;min-width:110px;white-space:normal;letter-spacing:0;text-transform:none;line-height:1.25;font-size:12px;vertical-align:bottom}
+.nt-tb th.nl small{display:block;font-weight:600;font-size:11px;color:#8a9a90}
+.nt-c .nl-n{display:block;font-size:10px;font-weight:700;color:#6b7a72;max-width:150px;margin:2px auto 0;white-space:normal;line-height:1.15}
+.nt-lbadge{display:inline-block;background:#ede9fe;color:#5b21b6;font-weight:800;font-size:11px;padding:3px 9px;border-radius:999px;margin-left:6px}
+.nt-more{border:1px dashed #7c3aed;background:#faf5ff;color:#5b21b6;font-weight:800;border-radius:999px;padding:7px 14px;cursor:pointer;font-size:12px;margin-top:6px}
+</style>
+<style id="v91-css">
+/* ===== v91: en "Ver examen" (preguntas de códigos) la respuesta correcta va DEBAJO de lo que puso el asesor, sin taparla ===== */
+.ctb td.qin{height:auto!important;vertical-align:top!important;overflow:visible!important}
+.ctb td.qin input.qcq.ok,.ctb td.qin input.qcq.bad{position:static!important;height:44px!important;min-height:44px!important;overflow:visible!important;text-overflow:clip!important}
+.ctb td.qin .qans,.ctb.qx td.qin .qans,.qcg .ctb td.qin .qans{position:static!important;display:block!important;float:none!important;transform:none!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;width:auto!important;margin:0!important;padding:4px 8px 5px!important;text-align:center!important;font-size:12px!important;font-weight:800!important;line-height:1.25!important;color:#166534!important;background:#f0fdf4!important;border-top:1px dashed #16a34a;border-radius:0!important;white-space:normal!important;word-break:break-all;clear:both}
+/* en la imagen guardada del examen */
+.sn td .sn-v,.sn td .sn-c{display:block!important;position:static!important;width:auto!important;max-width:100%!important;clear:both}
+.sn td .sn-c{margin:4px auto 3px!important;text-align:center!important}
+</style>
+<script id="v90-libres">
+(function(){
+'use strict';
+/* ---------- 1) Examen libre: interruptor en «¿Qué evalúa?» ---------- */
+const ntHint0=ntHint;
+window.ntHint=function(v){return v&&v.libre?'⚡ Examen libre (sorpresa): su nota NO pasa a la malla. La ves en Notas → Exámenes libres.':ntHint0(v)};
+window.ncfg=function(v){
+ const c=campoDe(v),lib=!!(+v.libre),dis=lib?'disabled':'';
+ return `<div class="cf3 nt3"><label class="cf ck" style="grid-column:1/-1"><input type="checkbox" ${lib?'checked':''} onchange="setLibre(this.checked)"><span><b>⚡ Examen libre (sorpresa)</b><small style="display:block;font-weight:600">No pasa a la malla · sus notas se ven en Notas → Exámenes libres</small></span></label>`
+ +`<label class="cf"><span>Temática del examen</span><select ${dis} onchange="setCampo('m',this.value)"><option value="">— Sin temática —</option>${MODN.map(x=>`<option ${x[0]===c.m?'selected':''}>${e(x[0])}</option>`).join('')}</select></label>`
+ +`<label class="cf"><span>Nota que se registra</span><select id="cnt" ${(c.m&&!lib)?'':'disabled'} onchange="setCampo('t',this.value)">${ntOpts(c.m,c.t)}</select></label>`
+ +`<small class="hint cf3h" id="cnth">${ntHint(v)}</small></div>`};
+window.setLibre=function(on){
+ const v=CUR;if(!v)return;
+ v.libre=on?1:0;
+ if(on){v.cmod='';v.cnt='';v.campo=''}
+ document.querySelectorAll('.nt3').forEach(g=>{
+  const ss=[...g.querySelectorAll('select')];
+  if(ss[0]){ss[0].disabled=!!on;if(on)ss[0].value=''}
+  if(ss[1]){if(on)ss[1].innerHTML=ntOpts('','');ss[1].disabled=!!on||!ss[0]||!ss[0].value}
+  const hh=g.querySelector('.cf3h');if(hh)hh.innerHTML=ntHint(v)});
+ save()};
+/* ficha de asignación: dice «Examen libre» en vez de «No se registra en la malla» */
+const aib0=asgInfoBox;
+window.asgInfoBox=function(v){const r=aib0(v);return v&&+v.libre?r.replace('No se registra en la malla','Examen libre · no pasa a la malla'):r};
+
+/* ---------- 2) Notas → pestaña «Exámenes libres» ---------- */
+const NLIB=MODN.length;
+window.NLIB=NLIB;
+window.NLIBALL=false;
+function libData(){
+ const ex=DB.evals.filter(v=>+v.libre),ids=new Set(ex.map(v=>v.id)),best={},last={},pend={},top={},lastEx={};
+ DB.rs.forEach(r=>{if(!ids.has(r.e))return;const t=+r.at||0;lastEx[r.e]=Math.max(lastEx[r.e]||0,t);
+  if(r.n!=null){const k=r.al+'|'+r.e;if(last[k]==null||t>=last[k]){last[k]=t;best[k]=+r.n}
+   if(!top[r.al]||t>=top[r.al].t)top[r.al]={t,n:+r.n,e:r.e}}});
+ DB.rs.forEach(r=>{if(!ids.has(r.e)||!(r.pend&&r.n==null))return;const k=r.al+'|'+r.e,t=+r.at||0;
+  if(t>=(last[k]||0)&&(!pend[k]||t>=pend[k].at))pend[k]={id:r.id,at:t}});
+ ex.sort((a,b)=>(lastEx[b.id]||0)-(lastEx[a.id]||0));
+ return{ex,best,pend,top,lastEx}}
+function libV(){
+ if(NG==null||(NG&&NG!=='_'&&!DB.gr.some(x=>x.id===NG))){const d=peGnew();NG=d||(NG==null?null:'')}
+ const gsel=`<select class="nt-sel" onchange="NG=this.value;render()"><option value=""${NG===''?' selected':''}>Todos los grupos</option><option value="_"${NG==='_'?' selected':''}>Sin grupo</option>${[...DB.gr].reverse().map(g=>`<option value="${g.id}"${NG===g.id?' selected':''}>${e(g.n)} (${DB.al.filter(x=>x.g===g.id&&asgAct(x)).length})${g.id===peGnew()?' · más reciente':''}</option>`).join('')}</select>`;
+ const {ex,best,pend,top,lastEx}=libData(),MAXC=6,vis=NLIBALL?ex:ex.slice(0,MAXC),tc='#7c3aed',q=nz(NQ),
+  L=[...DB.al].sort((x,y)=>String(x.n).localeCompare(y.n)).filter(a=>asgAct(a)&&(!NG||(NG==='_'?!a.g:a.g===NG))&&(!q||nz(a.n).includes(q)||nz(a.c).includes(q))),
+  ap=v=>{try{return +gcfg(v).ap||10.5}catch(x){return 10.5}},
+  cl=(n,v)=>n==null?'':n>=ap(v)?'ok':'no',
+  tabs=MODN.map((m,i)=>`<button class="nt-tab ${i===NMOD?'on':''}" onclick="NMOD=${i};render()">${e(m[0])}</button>`).join('')+`<button class="nt-tab lib on" onclick="NMOD=${NLIB};render()">⚡ EXÁMENES LIBRES</button>`;
+ const head=vis.map(v=>`<th class="nl">${e(v.n||'Sin nombre')}<small>${lastEx[v.id]?'Último: '+e(rFe(lastEx[v.id])):'Sin intentos'}</small></th>`).join('');
+ const rows=L.map((a,i)=>{
+  const t=top[a.id],tv=t&&ex.find(z=>z.id===t.e);
+  const ult=t?`<td><button type="button" class="nt-c ${cl(t.n,tv)}" onclick="ntHistLibre('${a.id}','${e(t.e)}')">${t.n.toFixed(1)}<span class="nl-n">${e(tv?tv.n:'')} · ${e(rFe(t.t))}</span></button></td>`:`<td><button type="button" class="nt-c" disabled>—</button></td>`;
+  const cells=vis.map(v=>{const k=a.id+'|'+v.id,pd=pend[k],x=best[k];
+   if(pd)return `<td><button type="button" class="nt-c nt-pd" title="Pendiente de revisión: toca para calificar" onclick="ntRev('${pd.id}')">⏳</button></td>`;
+   return `<td><button type="button" class="nt-c ${cl(x,v)}" onclick="ntHistLibre('${a.id}','${e(v.id)}')">${x==null?'—':(+x).toFixed(1)}</button></td>`}).join('');
+  return `<tr class="${i===0?'f':''}"><td><div style="display:flex;align-items:center;gap:10px">${peAv(a,36)}<div style="min-width:0"><b style="display:block">${e(a.n)}</b><small class="nt-dni">DNI ${e(a.c||'—')}</small></div></div></td>${ult}${cells}</tr>`}).join('');
+ const more=ex.length>MAXC?`<p style="margin:8px 0 0"><button type="button" class="nt-more" onclick="NLIBALL=${NLIBALL?'false':'true'};render()">${NLIBALL?'Ver solo los '+MAXC+' más recientes':'Ver los '+ex.length+' exámenes libres'}</button></p>`:'';
+ return `<div class="nt" style="--tc:${tc};--tc2:${bnMix(tc,-.34)}"><div class="nt-tabs">${tabs}</div>
+<div class="nt-card"><div class="nt-hd"><div><small>EXÁMENES LIBRES · SORPRESA</small><b>Notas recientes</b></div><div class="nt-tl">${gsel}<input type="search" id="nq" placeholder="🔍 Buscar asesor o DNI" value="${e(NQ)}" oninput="nQ(this)"><button type="button" class="nt-dl" data-noimg="1" onclick="ntImg(this)" title="Descargar imagen de lo que se ve en pantalla">⬇ Imagen</button></div></div>
+<div class="nt-bd">${ex.length?`<div class="tw"><table class="nt-tb"><tr><th>ASESOR</th><th class="nl">ÚLTIMO LIBRE<small>nota + examen</small></th>${head}</tr>${rows}</table></div>${L.length?'':'<p class="lk">No hay personal registrado.</p>'}${more}<p class="nt-ft">Se muestra la nota más reciente de cada examen libre. Toca una nota para ver el historial de intentos.</p>`
+ :'<p class="lk">Aún no hay exámenes libres. Al finalizar la edición de un examen, activa «⚡ Examen libre» en el paso 2 y aparecerá aquí.</p>'}</div></div></div>`}
+const notasV0=notasV;
+window.notasV=function(){
+ if(NMOD===NLIB)return libV();
+ const h=notasV0();
+ return h.replace(/<\/button><\/div>\s*<div class="nt-card">/,'</button><button class="nt-tab lib" onclick="NMOD='+NLIB+';render()">⚡ EXÁMENES LIBRES</button></div>\n<div class="nt-card">')};
+
+/* historial de un examen libre de un asesor (misma ventana que el de módulos) */
+window.ntHistLibre=function(alId,exId){
+ const a=DB.al.find(x=>x.id===alId),v=DB.evals.find(z=>z.id===exId),
+  L=DB.rs.filter(r=>r.al===alId&&r.e===exId).sort((x,y)=>(+y.at||0)-(+x.at||0)),ap=v?(+gcfg(v).ap||10.5):10.5;
+ const w=document.createElement('div');w.className='mdl';w.style.zIndex=110;
+ const end=()=>{w.remove();document.removeEventListener('keydown',k)},k=x=>{if(x.key==='Escape')end()};
+ w.innerHTML=`<div class="mbx nt-mb"><div style="display:flex;justify-content:space-between;align-items:start;gap:10px"><div><small class="mu">⚡ Examen libre · ${e(v?v.n:'(examen eliminado)')}</small><h3 style="margin:2px 0 10px;font-size:18px">${e(a?a.n:'')}</h3></div><button type="button" class="bt w sm" data-x>✕</button></div>${L.length?L.map((r,i)=>{
+  const d=r.at?new Date(+r.at):null,ok=r.n!=null;
+  return `<div class="nt-h"><div><b>${d?d.toLocaleDateString('es-PE',{day:'2-digit',month:'short',year:'numeric'})+' · '+d.toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'}):'Sin fecha'}</b>${i===0?' <span class="nt-st">ÚLTIMO</span>':''}<small class="mu" style="display:block">${r.sec?Math.floor(r.sec/60)+' min '+r.sec%60+' s':''}${ok&&r.m?(r.sec?' · ':'')+r.p+'/'+r.m+' correctas':''}</small></div><span class="nt-n ${ok?(r.n>=ap?'ok':'no'):''}">${ok?(+r.n).toFixed(1):'Sin nota'}</span>${ok?`<button type="button" class="bt sm" data-v="${e(r.id)}">Ver examen</button>`:'<span></span>'}</div>`}).join(''):'<p class="lk">Aún no hay intentos.</p>'}</div>`;
+ w.onclick=x=>{if(x.target===w)end()};w.querySelector('[data-x]').onclick=end;
+ w.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>verExamen(b.dataset.v));
+ document.addEventListener('keydown',k);document.body.appendChild(w)};
+})();
+</script>
 </body></html>
