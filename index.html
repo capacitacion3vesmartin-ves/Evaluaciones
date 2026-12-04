@@ -567,8 +567,8 @@ input.qcq.ok+.qxr{background:#dcfce7}input.qcq.bad+.qxr{background:#ffe4ea}
 #calc .ch0{display:flex;align-items:center;justify-content:space-between;padding:7px 8px 7px 12px;background:#0b5a1c;color:#fff;font-weight:800;font-size:13px;cursor:grab;touch-action:none}
 #calc .ch0 button{border:0;background:rgba(255,255,255,.2);color:#fff;border-radius:8px;width:28px;height:26px;font-weight:800;cursor:pointer}
 #calc .cd0{padding:8px 12px 2px;text-align:right;min-height:58px}
-#calc .ce{font-size:12px;color:#6b7a73;min-height:16px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-#calc .cr{font-size:28px;font-weight:800;color:#1f2937;overflow:hidden;white-space:nowrap}
+#calc .ce{font-size:12px;color:#6b7a73;min-height:16px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#calc .ce.wr{white-space:normal;overflow-wrap:anywhere;text-overflow:clip;max-height:3.6em;overflow-y:auto}
+#calc .cr{font-size:28px;font-weight:800;color:#1f2937;overflow:hidden;white-space:nowrap;line-height:1.2;min-height:34px}#calc .cr.wr{white-space:normal;overflow-wrap:anywhere;max-height:3.7em;overflow-y:auto}
 #calc .ck{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px}
 #calc .ck button{border:0;border-radius:10px;min-height:42px;font-size:18px;font-weight:700;background:#f1f6f2;color:#1f2937;cursor:pointer;font-family:inherit}
 #calc .ck button:active{filter:brightness(.92)}
@@ -1063,7 +1063,8 @@ body.pvd #tmr,body.pvd #finb{display:none!important}
 .wl-go{width:100%;padding:14px;font-size:17px;margin-top:4px}
 </style>
 <style id="v37css">
-body{font-family:Poppins,"Segoe UI","Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Segoe UI Symbol",system-ui,sans-serif}
+body{font-family:"Plus Jakarta Sans",Poppins,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Segoe UI Symbol"}
+input,button,textarea,select{font-family:inherit}
 .nt3{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:600px){.nt3{grid-template-columns:1fr}}
 </style>
@@ -2496,7 +2497,8 @@ function calcEval(x){const t=x.replace(/\s/g,'').replace(/×/g,'*').replace(/÷/
  mul=()=>{const a=num();if(t[p]!=='*'&&t[p]!=='/')return a;let v=a.pct?a.v/100:a.v;while(t[p]==='*'||t[p]==='/'){const o=t[p++],r=num(),rv=r.pct?r.v/100:r.v;if(o==='/'&&rv===0)throw 0;v=o==='*'?v*rv:v/rv}return {v,pct:false}},
  add=()=>{const f=mul();if(t[p]!=='+'&&t[p]!=='-')return f;let v=f.pct?f.v/100:f.v;while(t[p]==='+'||t[p]==='-'){const o=t[p++],r=mul(),rv=r.pct?v*r.v/100:r.v;v=o==='+'?v+rv:v-rv}return {v,pct:false}};
  const r=add();if(p<t.length)throw 0;return Math.round((r.pct?r.v/100:r.v)*1e10)/1e10}
-function calcShow(){const w=$('calc');if(!w)return;w.querySelector('.ce').textContent=CALD?CALA+' =':'';w.querySelector('.cr').textContent=CALD?CALR:(CALA||'0')}
+function calcFit(el,max,min){el.classList.remove('wr');el.style.fontSize=max+'px';let s=max;while(el.scrollWidth>el.clientWidth+1&&s>min){s--;el.style.fontSize=s+'px'}if(el.scrollWidth>el.clientWidth+1){el.classList.add('wr');el.scrollTop=el.scrollHeight}}
+function calcShow(){const w=$('calc');if(!w)return;const ce=w.querySelector('.ce'),cr=w.querySelector('.cr');ce.textContent=CALD?CALA+' =':'';cr.textContent=CALD?CALR:(CALA||'0');calcFit(cr,28,15);calcFit(ce,12,9)}
 function calcKey(k){
  if(k==='C'){CALA='';CALR='0';CALD=false}
  else if(k==='⌫'){if(CALD){CALA='';CALD=false}else CALA=CALA.slice(0,-1)}
